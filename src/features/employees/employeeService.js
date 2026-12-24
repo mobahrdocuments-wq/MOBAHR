@@ -116,3 +116,15 @@ export async function updateEmployeeStatus(employeeId, newStatus) {
 
   return data;
 }
+
+// Permanently delete an archived employee
+export async function permanentlyDeleteEmployee(employeeId) {
+  const { error } = await supabase.rpc(
+    'delete_archived_moba_employee',
+    {
+      p_employee_id: employeeId,
+    }
+  );
+
+  if (error) throw error;
+}

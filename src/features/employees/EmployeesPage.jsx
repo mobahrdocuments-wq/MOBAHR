@@ -6,6 +6,7 @@ import {
   createEmployee,
   updateEmployee,
   updateEmployeeStatus,
+  permanentlyDeleteEmployee,
 } from './employeeService';
 
 import AddEmployeeModal from './components/AddEmployeeModal';
@@ -92,6 +93,27 @@ export default function EmployeesPage() {
     } catch (err) {
       console.error('Unable to update employee status:', err);
       setError(err.message || 'Unable to update employee status.');
+      throw err;
+    }
+  }
+
+  async function handleDeleteEmployee() {
+    try {
+      setError('');
+      setSuccessMessage('');
+
+      await permanentlyDeleteEmployee(selectedEmployee.id);
+
+      setSelectedEmployee(null);
+      setShowEditModal(false);
+      setActiveView('archived');
+      setSuccessMessage('Employee permanently deleted successfully!');
+
+      await loadEmployees();
+    } catch (err) {
+      console.error('Unable to delete employee:', err);
+      setError(err.message || 'Unable to delete employee.');
+      throw err;
     }
   }
 
@@ -126,6 +148,7 @@ export default function EmployeesPage() {
           }}
           onEdit={() => setShowEditModal(true)}
           onStatusChange={handleEmployeeStatusChange}
+          onDelete={handleDeleteEmployee}
         />
 
         {successMessage && (

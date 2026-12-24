@@ -162,3 +162,23 @@
     align-items: flex-start;
   }
 }
+
+.profile-delete-button {
+  background: #dc3545;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-delete-button:hover {
+  background: #b02a37;
+}
+
+.profile-delete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

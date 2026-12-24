@@ -22,6 +22,7 @@ export default function EmployeeProfile({
   onBack,
   onEdit,
   onStatusChange,
+  onDelete,
 }) {
   const [activeTab, setActiveTab] = useState('Personal Details');
   const [salaryHistory, setSalaryHistory] = useState([]);
@@ -29,6 +30,7 @@ export default function EmployeeProfile({
   const [loadingProfileData, setLoadingProfileData] = useState(true);
   const [profileError, setProfileError] = useState('');
   const [statusUpdating, setStatusUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,8 +93,46 @@ export default function EmployeeProfile({
       await onStatusChange(
         isArchived ? 'active' : 'archived'
       );
+    } catch (error) {
+      setProfileError(
+        error.message || 'Unable to update employee status.'
+      );
     } finally {
       setStatusUpdating(false);
+    }
+  }
+
+  async function handlePermanentDelete() {
+    if (employee.status !== 'archived') {
+      return;
+    }
+
+    const confirmation = window.confirm(
+      `PERMANENT DELETION\n\nYou are about to permanently delete ${employee.full_name} (${employee.employee_code}) and their associated bank details and salary history.\n\nThis action cannot be undone.\n\nGoogle Drive files and folders will NOT be deleted.\n\nDo you want to continue?`
+    );
+
+    if (!confirmation) return;
+
+    const enteredCode = window.prompt(
+      `To confirm permanent deletion, type this employee code exactly:\n\n${employee.employee_code}`
+    );
+
+    if (enteredCode !== employee.employee_code) {
+      window.alert('Employee code did not match. No data was deleted.');
+      return;
+    }
+
+    try {
+      setDeleting(true);
+      setProfileError('');
+
+      await onDelete();
+    } catch (error) {
+      setProfileError(
+        error.message || 'Unable to delete employee.'
+      );
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -234,7 +274,7 @@ export default function EmployeeProfile({
             type="button"
             className="profile-edit-button"
             onClick={handleStatusChange}
-            disabled={statusUpdating}
+            disabled={statusUpdating || deleting}
           >
             {statusUpdating
               ? 'Please wait...'
@@ -242,6 +282,17 @@ export default function EmployeeProfile({
                 ? 'Restore Employee'
                 : 'Archive Employee'}
           </button>
+
+          {employee.status === 'archived' && (
+            <button
+              type="button"
+              className="profile-delete-button"
+              onClick={handlePermanentDelete}
+              disabled={deleting || statusUpdating}
+            >
+              {deleting ? 'Deleting...' : 'Delete Permanently'}
+            </button>
+          )}
         </div>
       </div>
 
