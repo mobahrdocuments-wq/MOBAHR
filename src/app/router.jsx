@@ -1,4 +1,3 @@
-
 import { createHashRouter, Outlet } from 'react-router-dom';
 
 import LoginPage from '../features/auth/LoginPage';
@@ -7,6 +6,7 @@ import AppLayout from '../components/layout/AppLayout';
 
 import EmployeesPage from '../features/employees/EmployeesPage';
 import PayrollPage from '../features/payroll/PayrollPage';
+import LeavesPage from '../features/leaves/LeavesPage';
 
 function HomePage() {
   return <h1>MOBA HR - Home</h1>;
@@ -25,40 +25,19 @@ export const router = createHashRouter([
     path: '/',
     element: <RootLayout />,
     children: [
-      {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: 'login',
-        element: <LoginPage />,
-      },
+      { index: true, element: <HomePage /> },
+      { path: 'login', element: <LoginPage /> },
       {
         element: <ProtectedRoute />,
         children: [
           {
             element: <AppLayout />,
             children: [
-              {
-                path: 'dashboard',
-                element: <PlaceholderPage title="Dashboard" />,
-              },
-              {
-                path: 'employees',
-                element: <EmployeesPage />,
-              },
-              {
-                path: 'payroll',
-                element: <PayrollPage />,
-              },
-              {
-                path: 'leaves',
-                element: <PlaceholderPage title="Leaves & Roster" />,
-              },
-              {
-                path: 'documents',
-                element: <PlaceholderPage title="Documents" />,
-              },
+              { path: 'dashboard', element: <PlaceholderPage title="Dashboard" /> },
+              { path: 'employees', element: <EmployeesPage /> },
+              { path: 'payroll', element: <PayrollPage /> },
+              { path: 'leaves', element: <LeavesPage /> },
+              { path: 'documents', element: <PlaceholderPage title="Documents" /> },
             ],
           },
         ],
