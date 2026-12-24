@@ -4,9 +4,14 @@ import { useEffect, useState } from 'react';
 import {
   getEmployees,
   createEmployee,
+  updateEmployee,
+  updateEmployeeStatus,
 } from './employeeService';
 
 import AddEmployeeModal from './components/AddEmployeeModal';
+import EditEmployeeModal from './components/EditEmployeeModal';
+import EmployeeProfile from './components/EmployeeProfile';
+
 import './Employees.css';
 
 export default function EmployeesPage() {
@@ -14,7 +19,10 @@ export default function EmployeesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
+  const [activeView, setActiveView] = useState('active');
 
   async function loadEmployees() {
     try {
@@ -41,9 +49,102 @@ export default function EmployeesPage() {
     await createEmployee(formData);
 
     setShowAddModal(false);
+    setActiveView('active');
     setSuccessMessage('Employee added successfully!');
 
     await loadEmployees();
+  }
+
+  async function handleUpdateEmployee(formData) {
+    const updatedEmployee = await updateEmployee(
+      selectedEmployee.id,
+      formData
+    );
+
+    setSelectedEmployee(updatedEmployee);
+    setShowEditModal(false);
+    setSuccessMessage('Employee details updated successfully!');
+
+    await loadEmployees();
+  }
+
+  async function handleEmployeeStatusChange(newStatus) {
+    try {
+      setError('');
+      setSuccessMessage('');
+
+      const updatedEmployee = await updateEmployeeStatus(
+        selectedEmployee.id,
+        newStatus
+      );
+
+      setSelectedEmployee(updatedEmployee);
+
+      setSuccessMessage(
+        newStatus === 'archived'
+          ? 'Employee archived successfully!'
+          : newStatus === 'active'
+            ? 'Employee restored successfully!'
+            : 'Employee status updated successfully!'
+      );
+
+      await loadEmployees();
+    } catch (err) {
+      console.error('Unable to update employee status:', err);
+      setError(err.message || 'Unable to update employee status.');
+    }
+  }
+
+  const activeEmployees = employees.filter(
+    (employee) => employee.status === 'active'
+  );
+
+  const inactiveEmployees = employees.filter(
+    (employee) => employee.status === 'inactive'
+  );
+
+  const archivedEmployees = employees.filter(
+    (employee) => employee.status === 'archived'
+  );
+
+  const visibleEmployees = {
+    active: activeEmployees,
+    inactive: inactiveEmployees,
+    archived: archivedEmployees,
+  }[activeView];
+
+  if (selectedEmployee) {
+    return (
+      <>
+        <EmployeeProfile
+          employee={selectedEmployee}
+          onBack={() => {
+            setSelectedEmployee(null);
+            setSuccessMessage('');
+            setError('');
+            loadEmployees();
+          }}
+          onEdit={() => setShowEditModal(true)}
+          onStatusChange={handleEmployeeStatusChange}
+        />
+
+        {successMessage && (
+          <p role="status">{successMessage}</p>
+        )}
+
+        {error && (
+          <p role="alert">{error}</p>
+        )}
+
+        {showEditModal && (
+          <EditEmployeeModal
+            employee={selectedEmployee}
+            onClose={() => setShowEditModal(false)}
+            onSave={handleUpdateEmployee}
+          />
+        )}
+      </>
+    );
   }
 
   return (
@@ -73,17 +174,38 @@ export default function EmployeesPage() {
         <p role="alert">Unable to load employees: {error}</p>
       )}
 
-      <div className="employees-summary">
-        <span>Total Employees</span>
-        <strong>{employees.length}</strong>
+      <div className="employees-status-tabs">
+        <button
+          type="button"
+          className={activeView === 'active' ? 'selected' : ''}
+          onClick={() => setActiveView('active')}
+        >
+          Active <span>{activeEmployees.length}</span>
+        </button>
+
+        <button
+          type="button"
+          className={activeView === 'inactive' ? 'selected' : ''}
+          onClick={() => setActiveView('inactive')}
+        >
+          Inactive <span>{inactiveEmployees.length}</span>
+        </button>
+
+        <button
+          type="button"
+          className={activeView === 'archived' ? 'selected' : ''}
+          onClick={() => setActiveView('archived')}
+        >
+          Archived <span>{archivedEmployees.length}</span>
+        </button>
       </div>
 
       {loading ? (
         <p>Loading employees...</p>
-      ) : employees.length === 0 ? (
+      ) : visibleEmployees.length === 0 ? (
         <div className="employees-empty-state">
-          <h3>No employees yet</h3>
-          <p>Add your first employee to get started.</p>
+          <h3>No {activeView} employees</h3>
+          <p>Employees with this status will appear here.</p>
         </div>
       ) : (
         <div className="employees-table-container">
@@ -100,19 +222,35 @@ export default function EmployeesPage() {
             </thead>
 
             <tbody>
-              {employees.map((employee) => (
+              {visibleEmployees.map((employee) => (
                 <tr key={employee.id}>
                   <td>{employee.employee_code}</td>
-                  <td>{employee.full_name}</td>
+
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEmployee(employee)}
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        padding: 0,
+                        color: '#3776dd',
+                        textDecoration: 'underline',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        fontSize: 'inherit',
+                      }}
+                    >
+                      {employee.full_name}
+                    </button>
+                  </td>
+
                   <td>{employee.designation || '-'}</td>
                   <td>{employee.outlet}</td>
                   <td>{employee.phone}</td>
+
                   <td>
-                    <span
-                      className={`employee-status ${
-                        employee.status === 'active' ? '' : 'inactive'
-                      }`}
-                    >
+                    <span className={`employee-status ${employee.status}`}>
                       {employee.status}
                     </span>
                   </td>

@@ -291,3 +291,42 @@
     grid-column: 1 / -1;
   }
 }
+
+
+.employees-status-tabs {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0;
+  border-bottom: 1px solid #eaeaea;
+}
+
+.employees-status-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #777777;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.employees-status-tabs button.selected {
+  color: #3776dd;
+  border-bottom-color: #3776dd;
+}
+
+.employees-status-tabs button span {
+  background: #f0f2f5;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.employees-status-tabs button.selected span {
+  background: #e8f0ff;
+  color: #3776dd;
+}
