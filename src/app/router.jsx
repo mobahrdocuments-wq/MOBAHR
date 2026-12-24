@@ -5,6 +5,8 @@ import LoginPage from '../features/auth/LoginPage';
 import ProtectedRoute from '../features/auth/ProtectedRoute';
 import AppLayout from '../components/layout/AppLayout';
 
+import EmployeesPage from '../features/employees/EmployeesPage';
+
 function HomePage() {
   return <h1>MOBA HR - Home</h1>;
 }
@@ -42,7 +44,7 @@ export const router = createHashRouter([
               },
               {
                 path: 'employees',
-                element: <PlaceholderPage title="Employees" />,
+                element: <EmployeesPage />,
               },
               {
                 path: 'payroll',
