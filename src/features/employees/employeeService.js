@@ -57,6 +57,25 @@ export async function getEmployeeSalaryHistory(employeeId) {
   return data || [];
 }
 
+// Update salary and create a new salary history record
+export async function updateEmployeeSalary(employeeId, formData) {
+  const { data, error } = await supabase.rpc(
+    'update_moba_employee_salary',
+    {
+      p_employee_id: employeeId,
+      p_basic_salary: Number(formData.basic_salary),
+      p_allowances: Number(formData.allowances || 0),
+      p_deductions: Number(formData.deductions || 0),
+      p_effective_from: formData.salary_effective_from,
+      p_notes: formData.salary_notes || null,
+    }
+  );
+
+  if (error) throw error;
+
+  return data;
+}
+
 // Fetch an employee's bank details
 export async function getEmployeeBankDetails(employeeId) {
   const { data, error } = await supabase
@@ -85,8 +104,10 @@ export async function updateEmployee(employeeId, formData) {
       outlet: formData.outlet,
       joining_date: formData.joining_date || null,
       status: formData.status,
-      emergency_contact_name: formData.emergency_contact_name || null,
-      emergency_contact_phone: formData.emergency_contact_phone || null,
+      emergency_contact_name:
+        formData.emergency_contact_name || null,
+      emergency_contact_phone:
+        formData.emergency_contact_phone || null,
       notes: formData.notes || null,
     })
     .eq('id', employeeId)

@@ -8,7 +8,16 @@ import {
   updateEmployee,
   updateEmployeeStatus,
   permanentlyDeleteEmployee,
+  getEmployeeSalaryHistory,
+  updateEmployeeSalary,
 } from './employeeService';
+
+import {
+  saveLeaveEntitlement,
+  saveWeeklyOff,
+  getEmployeeLeaveBalance,
+  getEmployeeWeeklyOff,
+} from '../leaves/leavesService';
 
 import AddEmployeeModal from './components/AddEmployeeModal';
 import EditEmployeeModal from './components/EditEmployeeModal';
@@ -49,14 +58,11 @@ export default function EmployeesPage() {
     setSuccessMessage('');
     setError('');
 
-    // Save employee and initial salary first
     const employeeId = await createEmployee(formData);
 
-    // Close the form because the employee is already saved
     setShowAddModal(false);
     setActiveView('active');
 
-    // Create Google Drive folders separately
     try {
       await createEmployeeDriveFolders(employeeId);
 
@@ -64,7 +70,10 @@ export default function EmployeesPage() {
         'Employee added successfully! Google Drive folders are ready.'
       );
     } catch (err) {
-      console.error('Employee created, but Google Drive folder creation failed:', err);
+      console.error(
+        'Employee created, but Google Drive folder creation failed:',
+        err
+      );
 
       setSuccessMessage(
         'Employee added successfully, but Google Drive folders could not be created. Please retry the folder setup.'
@@ -75,14 +84,98 @@ export default function EmployeesPage() {
   }
 
   async function handleUpdateEmployee(formData) {
+    const employeeId = selectedEmployee.id;
+
+    // Fetch the latest saved values before deciding what changed.
+    const [
+      salaryHistory,
+      leaveBalance,
+      weeklyOff,
+    ] = await Promise.all([
+      getEmployeeSalaryHistory(employeeId),
+      getEmployeeLeaveBalance(employeeId),
+      getEmployeeWeeklyOff(employeeId),
+    ]);
+
+    const currentSalary = [...salaryHistory].sort(
+      (a, b) =>
+        new Date(b.effective_from) -
+        new Date(a.effective_from)
+    )[0];
+
+    const salaryChanged =
+      !currentSalary ||
+      Number(currentSalary.basic_salary) !==
+        Number(formData.basic_salary) ||
+      Number(currentSalary.allowances) !==
+        Number(formData.allowances) ||
+      Number(currentSalary.deductions) !==
+        Number(formData.deductions);
+
+    const entitlementChanged =
+      formData.annual_entitlement !== null &&
+      (
+        !leaveBalance ||
+        Number(leaveBalance.annual_entitlement) !==
+          Number(formData.annual_entitlement)
+      );
+
+    const weeklyOffChanged =
+      formData.weekly_off_day &&
+      weeklyOff?.weekly_off_day !== formData.weekly_off_day;
+
+    // Validate salary effective date only when salary changes.
+    if (salaryChanged) {
+      if (!formData.salary_effective_from) {
+        throw new Error(
+          'Please select the salary effective date.'
+        );
+      }
+
+      if (
+        currentSalary?.effective_from &&
+        formData.salary_effective_from <=
+          currentSalary.effective_from
+      ) {
+        throw new Error(
+          `Salary effective date must be after ${currentSalary.effective_from}.`
+        );
+      }
+    }
+
+    // Save salary revision only when salary amounts have changed.
+    if (salaryChanged) {
+      await updateEmployeeSalary(employeeId, formData);
+    }
+
+    // Update annual leave entitlement only when changed.
+    if (entitlementChanged) {
+      await saveLeaveEntitlement(
+        employeeId,
+        formData.annual_entitlement
+      );
+    }
+
+    // Update weekly off only when changed.
+    if (weeklyOffChanged) {
+      await saveWeeklyOff(
+        employeeId,
+        formData.weekly_off_day
+      );
+    }
+
+    // Save personal and employment details.
     const updatedEmployee = await updateEmployee(
-      selectedEmployee.id,
+      employeeId,
       formData
     );
 
     setSelectedEmployee(updatedEmployee);
     setShowEditModal(false);
-    setSuccessMessage('Employee details updated successfully!');
+
+    setSuccessMessage(
+      'Employee details updated successfully!'
+    );
 
     await loadEmployees();
   }
