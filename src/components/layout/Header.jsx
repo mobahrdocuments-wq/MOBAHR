@@ -9,7 +9,7 @@ export default function Header() {
   async function handleLogout() {
     try {
       await logout();
-      navigate('/login', { replace: true });
+      navigate('/', { replace: true });
     } catch (error) {
       console.error('Logout failed:', error);
       alert('Unable to log out. Please try again.');

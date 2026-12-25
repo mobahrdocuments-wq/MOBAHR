@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import {
   getEmployees,
   createEmployee,
+  createEmployeeDriveFolders,
   updateEmployee,
   updateEmployeeStatus,
   permanentlyDeleteEmployee,
@@ -46,12 +47,29 @@ export default function EmployeesPage() {
 
   async function handleAddEmployee(formData) {
     setSuccessMessage('');
+    setError('');
 
-    await createEmployee(formData);
+    // Save employee and initial salary first
+    const employeeId = await createEmployee(formData);
 
+    // Close the form because the employee is already saved
     setShowAddModal(false);
     setActiveView('active');
-    setSuccessMessage('Employee added successfully!');
+
+    // Create Google Drive folders separately
+    try {
+      await createEmployeeDriveFolders(employeeId);
+
+      setSuccessMessage(
+        'Employee added successfully! Google Drive folders are ready.'
+      );
+    } catch (err) {
+      console.error('Employee created, but Google Drive folder creation failed:', err);
+
+      setSuccessMessage(
+        'Employee added successfully, but Google Drive folders could not be created. Please retry the folder setup.'
+      );
+    }
 
     await loadEmployees();
   }
@@ -182,6 +200,7 @@ export default function EmployeesPage() {
           type="button"
           onClick={() => {
             setSuccessMessage('');
+            setError('');
             setShowAddModal(true);
           }}
         >

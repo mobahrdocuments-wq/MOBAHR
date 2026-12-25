@@ -6,6 +6,8 @@ import {
   getEmployeeBankDetails,
 } from '../employeeService';
 
+import EmployeeDocuments from '../../documents/EmployeeDocuments';
+
 import '../EmployeeProfile.css';
 
 const tabs = [
@@ -207,13 +209,8 @@ export default function EmployeeProfile({
     }
 
     if (activeTab === 'Documents') {
-      return (
-        <p>
-          Employee documents and Google Drive references will appear here
-          when we build the Documents module.
-        </p>
-      );
-    }
+  return <EmployeeDocuments employee={employee} />;
+}
 
     if (activeTab === 'Bank Details') {
       if (loadingProfileData) {

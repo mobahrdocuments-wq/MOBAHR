@@ -98,7 +98,6 @@ export async function updateEmployee(employeeId, formData) {
   return data;
 }
 
-
 // Archive or restore an employee
 export async function updateEmployeeStatus(employeeId, newStatus) {
   if (!['active', 'inactive', 'archived'].includes(newStatus)) {
@@ -127,4 +126,94 @@ export async function permanentlyDeleteEmployee(employeeId) {
   );
 
   if (error) throw error;
+}
+
+// Create Google Drive folders for a new employee
+export async function createEmployeeDriveFolders(employeeId) {
+  const {
+    data: { session },
+    error: sessionError,
+  } = await supabase.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  if (!session?.access_token) {
+    throw new Error(
+      'Please sign in again before creating Google Drive folders.'
+    );
+  }
+
+  const { data, error } = await supabase.functions.invoke(
+    'google-drive',
+    {
+      body: {
+        action: 'create-employee-folders',
+        employee_id: employeeId,
+      },
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    }
+  );
+
+  if (error) throw error;
+
+  if (!data?.success) {
+    throw new Error(
+      data?.message || 'Google Drive folder creation failed.'
+    );
+  }
+
+  return data;
+}
+
+// Upload an employee or bank document to Google Drive
+export async function uploadEmployeeDocument({
+  employeeId,
+  documentGroup,
+  category,
+  file,
+  notes = '',
+}) {
+  const {
+    data: { session },
+    error: sessionError,
+  } = await supabase.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  if (!session?.access_token) {
+    throw new Error(
+      'Please sign in again before uploading documents.'
+    );
+  }
+
+  const formData = new FormData();
+
+  formData.append('action', 'upload-employee-document');
+  formData.append('employee_id', employeeId);
+  formData.append('document_group', documentGroup);
+  formData.append('category', category);
+  formData.append('notes', notes);
+  formData.append('file', file);
+
+  const { data, error } = await supabase.functions.invoke(
+    'google-drive',
+    {
+      body: formData,
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    }
+  );
+
+  if (error) throw error;
+
+  if (!data?.success) {
+    throw new Error(
+      data?.error || 'Document upload failed.'
+    );
+  }
+
+  return data.document;
 }
