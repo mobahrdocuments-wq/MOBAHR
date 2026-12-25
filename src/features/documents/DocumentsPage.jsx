@@ -125,7 +125,7 @@ function DocumentsPage() {
         </button>
       </div>
 
-      <div className="documents-legend">
+      {/* <div className="documents-legend">
         <span>
           <span className="legend-dot uploaded-dot" />
           Uploaded
@@ -134,7 +134,7 @@ function DocumentsPage() {
           <span className="legend-dot missing-dot" />
           Missing
         </span>
-      </div>
+      </div> */}
 
       {employees.length === 0 ? (
         <div className="documents-empty">No employees found.</div>
