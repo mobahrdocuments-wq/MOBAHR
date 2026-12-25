@@ -114,27 +114,6 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 650px) {
-  .employee-profile-header {
-    align-items: flex-start;
-    padding: 18px;
-  }
-
-  .employee-profile-header h1 {
-    font-size: 21px;
-  }
-
-  .employee-profile-content {
-    padding: 18px;
-  }
-
-  .profile-details-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-}
-
-
 .profile-header-actions {
   display: flex;
   align-items: center;
@@ -157,12 +136,6 @@
   background: #2863c4;
 }
 
-@media (max-width: 650px) {
-  .profile-header-actions {
-    align-items: flex-start;
-  }
-}
-
 .profile-delete-button {
   background: #dc3545;
   color: #ffffff;
@@ -181,4 +154,469 @@
 .profile-delete-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* =================================
+   EMPLOYEE LEAVES TAB
+================================= */
+
+.profile-leaves-container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.profile-leave-section {
+  border: 1px solid #eceef2;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 20px;
+  min-width: 0;
+}
+
+.profile-leave-section h3 {
+  color: #292929;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+
+.profile-leave-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.profile-leave-stat {
+  background: #f8f9fc;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  padding: 17px;
+  min-width: 0;
+}
+
+.profile-leave-stat span {
+  display: block;
+  color: #777777;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.profile-leave-stat strong {
+  display: block;
+  color: #292929;
+  font-size: 22px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.profile-leave-stat.remaining {
+  background: #f1f6ff;
+  border-color: #dce8ff;
+}
+
+.profile-leave-stat.remaining strong {
+  color: #3776dd;
+}
+
+.profile-weekly-off {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f6ff;
+  color: #3776dd;
+  border: 1px solid #dce8ff;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.profile-leave-records {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-leave-record {
+  border: 1px solid #eceef2;
+  border-radius: 10px;
+  padding: 16px;
+  background: #ffffff;
+  min-width: 0;
+}
+
+.profile-leave-record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.profile-leave-record-header strong {
+  color: #292929;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-record-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 20px;
+  padding: 5px 10px;
+  background: #f3f4f6;
+  color: #555555;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.profile-record-status.approved {
+  background: #eaf7ef;
+  color: #21834a;
+}
+
+.profile-record-status.pending {
+  background: #fff5df;
+  color: #a66a00;
+}
+
+.profile-record-status.rejected {
+  background: #fff0f0;
+  color: #c33b3b;
+}
+
+.profile-leave-empty {
+  color: #888888;
+  font-size: 13px;
+  margin: 0;
+  padding: 8px 0;
+}
+
+.profile-leave-loading {
+  color: #777777;
+  font-size: 13px;
+  padding: 12px 0;
+}
+
+.profile-leave-error {
+  background: #fff1f1;
+  color: #bd3030;
+  border: 1px solid #f3d0d0;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 800px) {
+  .employee-profile-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .profile-header-actions {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 650px) {
+  .employee-profile-header h1 {
+    font-size: 21px;
+  }
+
+  .employee-profile-content {
+    padding: 18px;
+  }
+
+  .profile-details-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .profile-header-actions {
+    gap: 8px;
+  }
+
+  .profile-leave-section {
+    padding: 15px;
+  }
+
+  .profile-leave-summary {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .profile-leave-stat {
+    padding: 14px;
+  }
+
+  .profile-leave-record {
+    padding: 13px;
+  }
+
+  .profile-leave-record-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+/* =========================================
+   EMPLOYEE PROFILE - LEAVES TAB
+========================================= */
+
+/* Main list of leave sections */
+.employee-profile-content .profile-record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Leave Balance, Weekly Off, Leave History, Shift Records */
+.employee-profile-content .profile-record-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e8eaf0;
+  border-radius: 12px;
+  padding: 22px;
+  margin: 0;
+}
+
+/* Section headings */
+.employee-profile-content .profile-record-card > h3 {
+  color: #252525;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+
+/* Leave balance: three equal columns */
+.employee-profile-content
+.profile-record-card > .profile-details-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* Weekly Off section */
+.employee-profile-content
+.profile-record-card > .profile-details-grid .profile-detail {
+  min-width: 0;
+}
+
+/* Nested list of individual leave and shift records */
+.employee-profile-content
+.profile-record-card .profile-record-list {
+  gap: 12px;
+}
+
+/* Individual leave and shift record cards */
+.employee-profile-content
+.profile-record-list .profile-record-card .profile-record-card {
+  background: #f9fafc;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+/* Leave type, approval status and shift heading */
+.profile-record-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.profile-record-heading strong {
+  color: #292929;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-record-heading span {
+  display: inline-flex;
+  align-items: center;
+  background: #edf3ff;
+  color: #3776dd;
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* Individual record details */
+.profile-record-card .profile-details-grid {
+  row-gap: 20px;
+  column-gap: 24px;
+}
+
+/* Empty messages */
+.profile-record-card > p {
+  color: #858585;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Responsive layout */
+@media (max-width: 800px) {
+  .employee-profile-content
+  .profile-record-card > .profile-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .employee-profile-content .profile-record-card {
+    padding: 16px;
+  }
+
+  .employee-profile-content
+  .profile-record-card > .profile-details-grid,
+  .profile-record-card .profile-details-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .profile-record-heading {
+    align-items: flex-start;
+  }
+}
+
+/* =========================================
+   EMPLOYEE PROFILE - LEAVES TAB
+========================================= */
+
+/* Main list of leave sections */
+.employee-profile-content .profile-record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Leave Balance, Weekly Off, Leave History, Shift Records */
+.employee-profile-content .profile-record-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e8eaf0;
+  border-radius: 12px;
+  padding: 22px;
+  margin: 0;
+}
+
+/* Section headings */
+.employee-profile-content .profile-record-card > h3 {
+  color: #252525;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+
+/* Leave balance: three equal columns */
+.employee-profile-content
+.profile-record-card > .profile-details-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* Weekly Off section */
+.employee-profile-content
+.profile-record-card > .profile-details-grid .profile-detail {
+  min-width: 0;
+}
+
+/* Nested list of individual leave and shift records */
+.employee-profile-content
+.profile-record-card .profile-record-list {
+  gap: 12px;
+}
+
+/* Individual leave and shift record cards */
+.employee-profile-content
+.profile-record-list .profile-record-card .profile-record-card {
+  background: #f9fafc;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+/* Leave type, approval status and shift heading */
+.profile-record-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.profile-record-heading strong {
+  color: #292929;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-record-heading span {
+  display: inline-flex;
+  align-items: center;
+  background: #edf3ff;
+  color: #3776dd;
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* Individual record details */
+.profile-record-card .profile-details-grid {
+  row-gap: 20px;
+  column-gap: 24px;
+}
+
+/* Empty messages */
+.profile-record-card > p {
+  color: #858585;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Responsive layout */
+@media (max-width: 800px) {
+  .employee-profile-content
+  .profile-record-card > .profile-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .employee-profile-content .profile-record-card {
+    padding: 16px;
+  }
+
+  .employee-profile-content
+  .profile-record-card > .profile-details-grid,
+  .profile-record-card .profile-details-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .profile-record-heading {
+    align-items: flex-start;
+  }
 }

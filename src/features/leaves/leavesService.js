@@ -190,3 +190,56 @@ export async function saveLeaveEntitlement(employeeId, entitlement) {
   if (error) throw error;
   return data;
 }
+
+ // Fetch one employee's leave history
+export async function getEmployeeLeaveHistory(employeeId) {
+  const { data, error } = await supabase
+    .from('employee_leaves')
+    .select('*')
+    .eq('employee_id', employeeId)
+    .order('start_date', { ascending: false });
+
+  if (error) throw error;
+
+  return data || [];
+}
+
+// Fetch one employee's leave balance
+export async function getEmployeeLeaveBalance(employeeId) {
+  const { data, error } = await supabase
+    .from('employee_leave_balances')
+    .select('*')
+    .eq('employee_id', employeeId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data;
+}
+
+// Fetch one employee's regular weekly off
+export async function getEmployeeWeeklyOff(employeeId) {
+  const { data, error } = await supabase
+    .from('employee_weekly_roster')
+    .select('*')
+    .eq('employee_id', employeeId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data;
+}
+
+// Fetch one employee's shift history
+export async function getEmployeeShiftHistory(employeeId) {
+  const { data, error } = await supabase
+    .from('employee_shift_roster')
+    .select('*')
+    .eq('employee_id', employeeId)
+    .order('shift_date', { ascending: false })
+    .limit(30);
+
+  if (error) throw error;
+
+  return data || [];
+}
