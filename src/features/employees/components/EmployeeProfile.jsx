@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 
 import {
   getEmployeeSalaryHistory,
-  getEmployeeBankDetails,
 } from '../employeeService';
 
 import EmployeeDocuments from '../../documents/EmployeeDocuments';
@@ -16,7 +15,6 @@ const tabs = [
   'Salary & Payroll',
   'Leaves',
   'Documents',
-  'Bank Details',
 ];
 
 export default function EmployeeProfile({
@@ -28,7 +26,6 @@ export default function EmployeeProfile({
 }) {
   const [activeTab, setActiveTab] = useState('Personal Details');
   const [salaryHistory, setSalaryHistory] = useState([]);
-  const [bankDetails, setBankDetails] = useState(null);
   const [loadingProfileData, setLoadingProfileData] = useState(true);
   const [profileError, setProfileError] = useState('');
   const [statusUpdating, setStatusUpdating] = useState(false);
@@ -42,14 +39,10 @@ export default function EmployeeProfile({
         setLoadingProfileData(true);
         setProfileError('');
 
-        const [salaryData, bankData] = await Promise.all([
-          getEmployeeSalaryHistory(employee.id),
-          getEmployeeBankDetails(employee.id),
-        ]);
+        const salaryData = await getEmployeeSalaryHistory(employee.id);
 
         if (!cancelled) {
           setSalaryHistory(salaryData);
-          setBankDetails(bankData);
         }
       } catch (error) {
         console.error('Unable to load employee profile data:', error);
@@ -209,27 +202,7 @@ export default function EmployeeProfile({
     }
 
     if (activeTab === 'Documents') {
-  return <EmployeeDocuments employee={employee} />;
-}
-
-    if (activeTab === 'Bank Details') {
-      if (loadingProfileData) {
-        return <p>Loading bank details...</p>;
-      }
-
-      if (!bankDetails) {
-        return <p>No bank details have been added for this employee.</p>;
-      }
-
-      return (
-        <div className="profile-details-grid">
-          <Detail label="Account Holder" value={bankDetails.account_holder_name} />
-          <Detail label="Bank Name" value={bankDetails.bank_name} />
-          <Detail label="Account Number" value={bankDetails.account_number} />
-          <Detail label="IFSC Code" value={bankDetails.ifsc_code} />
-          <Detail label="Branch" value={bankDetails.branch_name} />
-        </div>
-      );
+      return <EmployeeDocuments employee={employee} />;
     }
 
     return null;
